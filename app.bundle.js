@@ -112,6 +112,7 @@ function ScrollProgress({ dark, customColor }) {
 // ─── Artwork images (base64 embedded) ─────────────────────────────────────────
 // Header emblem: the small sharp derivative instead of the 39 KB base64 copy.
 const IMG_COLOR = "/assets/intro/emblem-120.webp";
+const IMG_COLOR_SRCSET = "/assets/intro/emblem-120.webp 1x, /assets/intro/intro-art-320.webp 2x";
 
 const IMG_LOGO = "/assets/omniarch-footer-logo.webp";
 
@@ -6152,7 +6153,7 @@ function getOrBuildSentences() {
                     boxShadow: D ? "0 2px 12px rgba(0,0,0,0.6)" : S ? "0 2px 8px rgba(80,40,5,0.20)" : "0 2px 10px rgba(0,0,0,0.08)",
                     position: "relative",
                   }, __self: this, __source: {fileName: _jsxFileName, lineNumber: 6170}}
-                    , React.createElement('img', { src: IMG_COLOR, alt: "", style: { width:"100%", height:"100%", objectFit:"cover", objectPosition:"center top", display:"block" }, __self: this, __source: {fileName: _jsxFileName, lineNumber: 6178}} )
+                    , React.createElement('img', { src: IMG_COLOR, srcSet: IMG_COLOR_SRCSET, alt: "", style: { width:"100%", height:"100%", objectFit:"cover", objectPosition:"center top", display:"block" }, __self: this, __source: {fileName: _jsxFileName, lineNumber: 6178}} )
                     , React.createElement('div', { style: { position:"absolute", inset:0, background: D ? "rgba(0,0,0,0.25)" : S ? "rgba(180,130,40,0.08)" : "rgba(255,255,255,0.05)" }, __self: this, __source: {fileName: _jsxFileName, lineNumber: 6179}} )
                   )
                   , React.createElement('div', { style: { minWidth: 0 }, __self: this, __source: {fileName: _jsxFileName, lineNumber: 6181}}

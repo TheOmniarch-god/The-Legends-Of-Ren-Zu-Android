@@ -29,7 +29,7 @@
   <meta name="twitter:description" content="A premium web reader for The Legends of Ren Zu.">
   <meta name="twitter:image" content="https://thelegendsofrenzu.theomniarch.com.ng/icons/icon-512.png">
 
-  <style>* { margin: 0; padding: 0; box-sizing: border-box; } html { background: #ece8de; } body { background: transparent; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }</style>
+  <style>* { margin: 0; padding: 0; box-sizing: border-box; } html { background: #0b0704; } body { background: transparent; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }</style>
 
   <!-- Intro artwork: an inline 5 KB placeholder paints with the first frame; the
        sharp derivative is preloaded in parallel and swapped in by the browser. -->
@@ -49,6 +49,8 @@
       cursor: pointer; overflow: hidden;
       transition: opacity .3s ease, visibility .3s ease;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none; -webkit-user-select: none;
     }
     #renzu-intro.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
     #renzu-intro .ri-halo {
@@ -56,7 +58,9 @@
       background: radial-gradient(ellipse 60% 50% at 50% 42%, rgba(170,95,18,.56) 0%, transparent 70%);
     }
     #renzu-intro .ri-frame {
+      /* Older WebViews do not know svh: the first pair is their fallback. */
       position: relative; width: min(320px, 68vw); height: min(415px, 88vw);
+      width: min(320px, 68vw, 52svh); height: min(415px, 88vw, 60svh);
       border-radius: 28% / 22%; overflow: hidden;
       border: 1px solid rgba(230,175,75,.42); margin-bottom: 32px;
       background-color: #1b1108;
@@ -108,6 +112,13 @@
       0%,100% { color: rgba(255,220,140,.70); text-shadow: 0 0 10px rgba(255,205,110,.30); }
       50%     { color: rgba(255,240,180,1);   text-shadow: 0 0 24px rgba(255,210,120,.85), 0 0 48px rgba(215,150,55,.45); }
     }
+    @media (max-height: 560px) {
+      #renzu-intro .ri-frame { margin-bottom: 16px; }
+      #renzu-intro .ri-blurb { display: none; }
+    }
+    @media (max-width: 360px) {
+      #renzu-intro .ri-title { white-space: normal; }
+    }
     @media (prefers-reduced-motion: reduce) {
       #renzu-intro .ri-frame, #renzu-intro .ri-enter { animation: none; }
     }
@@ -152,6 +163,8 @@
         try { window.dispatchEvent(new Event('renzu-intro-left')); } catch (_) {}
         setTimeout(function () { try { el.remove(); } catch (_) {} }, 320);
       }
+      el.addEventListener('pointerdown', leave, { passive: true });
+      el.addEventListener('touchstart', leave, { passive: true });
       el.addEventListener('click', leave);
       el.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') leave();
