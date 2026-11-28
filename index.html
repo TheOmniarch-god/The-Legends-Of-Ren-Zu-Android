@@ -206,9 +206,10 @@
       // Installed app (standalone) = no address bar to wait for: 0.5s is enough.
       var installed = false;
       try {
-        installed = window.matchMedia('(display-mode: standalone)').matches ||
-                    window.matchMedia('(display-mode: fullscreen)').matches ||
-                    window.navigator.standalone === true;
+        // A TWA (the APK) reports standalone or minimal-ui; iOS reports navigator.standalone.
+        installed = ['standalone', 'minimal-ui', 'fullscreen']
+          .some(function (mode) { return window.matchMedia('(display-mode: ' + mode + ')').matches; }) ||
+          window.navigator.standalone === true;
       } catch (_) {}
       timer = setTimeout(leave, installed ? 500 : 1000);
       // Safety: if the timer is throttled, reveal the site as soon as it has loaded.
