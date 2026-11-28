@@ -29,11 +29,27 @@
   <meta name="twitter:description" content="A premium web reader for The Legends of Ren Zu.">
   <meta name="twitter:image" content="https://thelegendsofrenzu.theomniarch.com.ng/icons/icon-512.png">
 
-  <style>* { margin: 0; padding: 0; box-sizing: border-box; } html { background: #0b0704; } body { background: transparent; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }</style>
+  <style>* { margin: 0; padding: 0; box-sizing: border-box; } html, body { margin: 0; padding: 0; background: #0b0704; } body { overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
+    /* Static paint of the intro, inline in the head: on a cold mobile start the intro
+       is on screen even while the 300 KB+ document and the app bundle are still arriving. */
+    #renzu-intro { position: fixed; inset: 0; z-index: 9999; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 38%, #3a250d 0%, #130c05 56%, #070402 100%); overflow: hidden; }
+    #renzu-intro .ri-frame { position: relative; width: min(320px, 68vw); height: min(415px, 88vw); border-radius: 28% / 22%; overflow: hidden; border: 1px solid rgba(230,175,75,.42); margin-bottom: 32px; background: #1b1108 radial-gradient(ellipse at 50% 40%, #2a1a0b, #140d06); }
+    #renzu-intro .ri-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+    #renzu-intro .ri-copy { text-align: center; padding: 0 16px; width: 100%; max-width: min(580px, 94vw); }
+    #renzu-intro .ri-title { font-family: Georgia, serif; font-size: clamp(16px, 4.2vw, 28px); color: #fff0c8; margin-bottom: 16px; }
+    #renzu-intro[data-waiting] .ri-enter::after { content: ' · opening…'; letter-spacing: .18em; opacity: .75; }
+    #renzu-intro[data-waiting] .ri-enter { animation: none; }
+    #renzu-intro .ri-enter { font-size: 11px; letter-spacing: .30em; text-transform: uppercase; color: rgba(255,220,140,.82); }</style>
 
   <!-- Intro artwork: an inline 5 KB placeholder paints with the first frame; the
        sharp derivative is preloaded in parallel and swapped in by the browser. -->
-  <link rel="preload" as="image" href="/assets/intro/intro-art-560.avif" type="image/avif"
+    <script>
+    /* Pre-document stub: if the network stalls mid-page on a cold mobile start, keep a
+       branded full-screen dark screen instead of a white/blank flash. It is removed by
+       the real intro markup when the document finishes parsing. */
+    document.write('<div id="renzu-intro-stub" style="position:fixed;inset:0;z-index:9998;background:radial-gradient(ellipse at 50% 38%,#3a250d 0%,#130c05 56%,#070402 100%)"></div>');
+  </script>
+<link rel="preload" as="image" href="/assets/intro/intro-art-560.avif" type="image/avif"
         imagesrcset="/assets/intro/intro-art-560.avif 560w, /assets/intro/intro-art-320.webp 320w, /assets/intro/intro-art-560.webp 560w"
         imagesizes="(max-width: 480px) 68vw, 320px">
 
@@ -163,15 +179,45 @@
         try { window.dispatchEvent(new Event('renzu-intro-left')); } catch (_) {}
         setTimeout(function () { try { el.remove(); } catch (_) {} }, 320);
       }
-      el.addEventListener('pointerdown', leave, { passive: true });
-      el.addEventListener('touchstart', leave, { passive: true });
-      el.addEventListener('click', leave);
+      var booted = false;
+      window.addEventListener('renzu-app-ready', function () { booted = true; }, { once: true });
+      function dismissOrWait() {
+        if (booted || document.readyState !== 'complete') { leave(); return; }
+        // Tapped before the app finished booting: hold the branded screen, show that
+        // something is happening, and enter as soon as the app is ready.
+        try { el.setAttribute('data-waiting', '1'); } catch (_) {}
+        window.addEventListener('renzu-app-ready', leave, { once: true });
+        setTimeout(leave, 4000);
+      }
+      el.addEventListener('pointerdown', dismissOrWait, { passive: true });
+      el.addEventListener('touchstart', dismissOrWait, { passive: true });
+      el.addEventListener('click', dismissOrWait);
       el.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') leave();
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') dismissOrWait();
       });
-      timer = setTimeout(leave, 1000);
+      // Entry rule (see INTRO_FAST_LOAD_NOTES.md):
+      //   first load in a session -> on screen for 1s, then the app is revealed
+      //   app resume / later launches -> leave immediately, no screen at all
+      var KEY = 'renzu-intro-seen';
+      var seen = false;
+      try { seen = sessionStorage.getItem(KEY) === '1'; } catch (_) {}
+      try { if (!seen) sessionStorage.setItem(KEY, '1'); } catch (_) {}
+      if (seen) { leave(); return; }
+      // Installed app (standalone) = no address bar to wait for: 0.5s is enough.
+      var installed = false;
+      try {
+        installed = window.matchMedia('(display-mode: standalone)').matches ||
+                    window.matchMedia('(display-mode: fullscreen)').matches ||
+                    window.navigator.standalone === true;
+      } catch (_) {}
+      timer = setTimeout(leave, installed ? 500 : 1000);
       // Safety: if the timer is throttled, reveal the site as soon as it has loaded.
       window.addEventListener('load', leave, { once: true });
+    })();
+    // The real markup is parsed: the pre-document stub has done its job.
+    (function () {
+      var stub = document.getElementById('renzu-intro-stub');
+      if (stub) stub.remove();
     })();
   </script>
 

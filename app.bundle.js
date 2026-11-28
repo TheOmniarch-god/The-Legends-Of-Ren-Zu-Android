@@ -3366,7 +3366,10 @@ function RenZuReader() {
   }, []);
 
   // mode: "light" | "dark" | "scroll"
-  const [showIntro, setShowIntro]   = useState(true);
+  // The intro is HTML now (#renzu-intro in index.html). React starts in the "already
+  // entered" state so the reader is painted and interactive underneath it - then the
+  // shell's renzu-intro-left event reveals it. This avoids a blank frame behind the fade.
+  const [showIntro, setShowIntro]   = useState(false);
   const [mode, setMode]             = useState("light");
   const [query, setQuery]           = useState("");
   const [theme, setTheme]           = useState("all");
@@ -7260,3 +7263,12 @@ function getOrBuildSentences() {
 
     const root = ReactDOM.createRoot(document.getElementById('root'));
     root.render(React.createElement(RenZuReader));
+    // Tell the intro shell the app is on screen: a tap before this point waits for
+    // this event instead of revealing an empty page.
+    try {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          window.dispatchEvent(new Event('renzu-app-ready'));
+        });
+      });
+    } catch (_) {}
